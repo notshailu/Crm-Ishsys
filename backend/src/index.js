@@ -37,7 +37,12 @@ const allowedOrigins = (env.clientUrl || '')
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+      const cleanOrigin = origin ? origin.replace(/\/+$/, '') : '';
+      if (
+        !origin ||
+        allowedOrigins.includes(cleanOrigin) ||
+        /^https:\/\/frontend-mu7x[a-z0-9-]*\.vercel\.app$/i.test(cleanOrigin)
+      ) {
         return callback(null, true);
       }
       return callback(new Error(`CORS blocked for origin: ${origin}`));
