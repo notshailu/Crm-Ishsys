@@ -20,6 +20,7 @@ import BudgetPage from './pages/BudgetPage';
 import ProjectsPage from './pages/ProjectsPage';
 import BusinessAnalyticsPage from './pages/BusinessAnalyticsPage';
 import OwnerLedgerPage from './pages/OwnerLedgerPage';
+import ProfitCalculatorPage from './pages/ProfitCalculatorPage';
 
 export default function App() {
   return (
@@ -69,6 +70,14 @@ export default function App() {
               element={
                 <ProtectedRoute roles={['super_admin']}>
                   <OwnerLedgerPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="profit-calculator"
+              element={
+                <ProtectedRoute roles={['super_admin']}>
+                  <ProfitCalculatorPage />
                 </ProtectedRoute>
               }
             />

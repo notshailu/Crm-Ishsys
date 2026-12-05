@@ -321,6 +321,25 @@ async function run() {
     assert.equal(ledgerGet.data.summary.totalEarned, 35000);
     assert.equal(ledgerGet.data.summary.totalRemaining, 55000);
 
+    // 19. Monthly Sheet & Profit Calculator
+    const sheetPut = await req('/finance/monthly-sheet', {
+      method: 'PUT',
+      token: adminToken,
+      body: {
+        month: monthStr,
+        revenue: 100000,
+        adsExpense: 15000,
+        internSalaries: 20000,
+        incentives: 5000,
+        softwareHosting: 3000,
+        operational: 2000,
+        otherItems: [{ title: 'Internet', amount: 1000 }],
+      },
+    });
+    assert.equal(sheetPut.status, 200);
+    assert.equal(sheetPut.data.sheet.totalExpenses, 46000);
+    assert.equal(sheetPut.data.sheet.netProfit, 54000);
+
     console.log('ALL E2E CRM & BMS TESTS PASSED');
   } finally {
     await mongoose.connection.dropDatabase();

@@ -557,3 +557,122 @@ export async function updateOwnerLedgerEntry(req, res, next) {
     next(err);
   }
 }
+
+
+export async function getMonthlySheet(req, res, next) {
+  try {
+    const { start, end, label } = getMonthRange(req.query.month);
+    const [{ default: MonthlySheet }, { default: PayrollRecord }] = await Promise.all([
+      import('../models/MonthlySheet.js'),
+      import('../models/PayrollRecord.js'),
+    ]);
+
+    const [sheet, history, payAgg, payrollAgg, adsExpAgg] = await Promise.all([
+      MonthlySheet.findOne({ month: label }),
+      MonthlySheet.find().sort({ month: -1 }).limit(24),
+      Payment.aggregate([
+        { $match: { paidAt: { $gte: start, $lte: end } } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+      PayrollRecord.aggregate([
+        { $match: { month: label } },
+        {
+          $group: {
+            _id: null,
+            salaries: { $sum: '$baseSalary' },
+            incentives: { $sum: '$incentives' },
+          },
+        },
+      ]),
+      Expense.aggregate([
+        { $match: { date: { $gte: start, $lte: end }, category: 'Meta Ads' } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+    ]);
+
+    res.json({
+      month: label,
+      sheet: sheet || {
+        month: label,
+        revenue: 0,
+        adsExpense: 0,
+        internSalaries: 0,
+        incentives: 0,
+        softwareHosting: 0,
+        operational: 0,
+        otherItems: [],
+        totalExpenses: 0,
+        netProfit: 0,
+        profitMarginPct: 0,
+        notes: '',
+      },
+      crmSuggestions: {
+        revenue: payAgg[0]?.total || 0,
+        internSalaries: payrollAgg[0]?.salaries || 0,
+        incentives: payrollAgg[0]?.incentives || 0,
+        adsExpense: adsExpAgg[0]?.total || 0,
+      },
+      history,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function upsertMonthlySheet(req, res, next) {
+  try {
+    const { default: MonthlySheet } = await import('../models/MonthlySheet.js');
+    const {
+      month,
+      revenue = 0,
+      adsExpense = 0,
+      internSalaries = 0,
+      incentives = 0,
+      softwareHosting = 0,
+      operational = 0,
+      otherItems = [],
+      notes = '',
+    } = req.body;
+
+    if (!month) return res.status(400).json({ message: 'Month is required' });
+
+    const cleanOther = Array.isArray(otherItems)
+      ? otherItems
+          .filter((i) => i && String(i.title || '').trim())
+          .map((i) => ({
+            title: String(i.title).trim(),
+            amount: Math.max(0, Number(i.amount) || 0),
+          }))
+      : [];
+
+    let sheet = await MonthlySheet.findOne({ month });
+    if (!sheet) {
+      sheet = new MonthlySheet({ month });
+    }
+
+    sheet.revenue = Math.max(0, Number(revenue) || 0);
+    sheet.adsExpense = Math.max(0, Number(adsExpense) || 0);
+    sheet.internSalaries = Math.max(0, Number(internSalaries) || 0);
+    sheet.incentives = Math.max(0, Number(incentives) || 0);
+    sheet.softwareHosting = Math.max(0, Number(softwareHosting) || 0);
+    sheet.operational = Math.max(0, Number(operational) || 0);
+    sheet.otherItems = cleanOther;
+    sheet.notes = notes;
+    sheet.updatedBy = req.user._id;
+
+    await sheet.save();
+
+    await recordAudit({
+      actor: req.user._id,
+      action: 'MONTHLY_SHEET_SAVE',
+      entityType: 'MonthlySheet',
+      entityId: sheet._id,
+      description: `Saved monthly profit sheet for ${month} (Net: ₹${sheet.netProfit})`,
+      ipAddress: req.ip,
+    });
+
+    res.json({ sheet });
+  } catch (err) {
+    next(err);
+  }
+}

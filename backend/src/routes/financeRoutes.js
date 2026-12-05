@@ -6,12 +6,14 @@ import {
   createOwnerLedgerEntry,
   deleteExpense,
   getFinanceSummary,
+  getMonthlySheet,
   getOwnerLedger,
   listAllPayments,
   listExpenses,
   listInvoices,
   updateInvoiceStatus,
   updateOwnerLedgerEntry,
+  upsertMonthlySheet,
 } from '../controllers/financeController.js';
 import { authorize, protect } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validate.js';
@@ -20,6 +22,8 @@ const router = Router();
 router.use(protect, authorize('super_admin'));
 
 router.get('/summary', getFinanceSummary);
+router.get('/monthly-sheet', getMonthlySheet);
+router.put('/monthly-sheet', upsertMonthlySheet);
 router.get('/owner-ledger', getOwnerLedger);
 router.patch('/owner-ledger/entry', updateOwnerLedgerEntry);
 router.post(

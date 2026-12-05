@@ -5,6 +5,7 @@ import {
   Bell,
   Briefcase,
   Building2,
+  Calculator,
   CalendarClock,
   DollarSign,
   FolderKanban,
@@ -39,6 +40,7 @@ const NAV_ITEMS = [
   { to: '/analytics', label: 'Campaign Analytics', icon: BarChart3, group: 'marketing', roles: ['super_admin'] },
 
   { to: '/owner-ledger', label: 'Earnings & Ledger', icon: Wallet, group: 'finance', roles: ['super_admin'] },
+  { to: '/profit-calculator', label: 'Profit Calculator', icon: Calculator, group: 'finance', roles: ['super_admin'] },
   { to: '/sales', label: 'Sales & Revenue', icon: DollarSign, group: 'finance', roles: ['super_admin'] },
   { to: '/finance', label: 'Finance & Accounting', icon: Receipt, group: 'finance', roles: ['super_admin'] },
   { to: '/budgets', label: 'Budget Management', icon: PiggyBank, group: 'finance', roles: ['super_admin'] },
