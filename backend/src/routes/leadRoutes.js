@@ -9,6 +9,7 @@ import {
   deleteLead,
   getLead,
   getLeadCategoryCounts,
+  getRangeStats,
   importLeadsCsv,
   listLeads,
   updateLead,
@@ -26,6 +27,7 @@ router.use(protect);
 
 router.get('/', listLeads);
 router.get('/counts', getLeadCategoryCounts);
+router.get('/range-stats', getRangeStats);
 router.post(
   '/',
   [

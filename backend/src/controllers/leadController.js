@@ -616,3 +616,24 @@ export async function assignLeadsByRange(req, res, next) {
     next(err);
   }
 }
+
+
+export async function getRangeStats(req, res, next) {
+  try {
+    const filter = buildLeadFilter(req.query, req.user);
+    const [total, unassigned, fresh] = await Promise.all([
+      Lead.countDocuments(filter),
+      Lead.countDocuments({ ...filter, assignedTo: null }),
+      Lead.countDocuments({ ...filter, status: 'New Lead' }),
+    ]);
+
+    res.json({
+      total,
+      unassigned,
+      assigned: Math.max(0, total - unassigned),
+      fresh,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
