@@ -73,6 +73,7 @@ export default function LeadsPage() {
 
   const [showRangeModal, setShowRangeModal] = useState(false);
   const [rangeForm, setRangeForm] = useState({ fromIndex: 1, toIndex: 50, assignedTo: '', campaignName: '' });
+  const [rangeStats, setRangeStats] = useState(null);
 
   const [activeLead, setActiveLead] = useState(null);
   const [noteText, setNoteText] = useState('');
@@ -112,10 +113,31 @@ export default function LeadsPage() {
     apiRequest('/users/executives')
       .then((res) => setExecutives(res.users || []))
       .catch(() => { });
-    apiRequest('/meta/campaigns')
-      .then((res) => setCampaignsList((res.campaigns || []).map((c) => c.name)))
+    if (isAdmin) {
+      apiRequest('/meta/campaigns')
+        .then((res) => setCampaignsList((res.campaigns || []).map((c) => c.name)))
+        .catch(() => { });
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (!showRangeModal) return;
+    const params = new URLSearchParams();
+    if (search.trim()) params.set('search', search.trim());
+    if (category) params.set('category', category);
+    if (statusFilter !== 'all') params.set('status', statusFilter);
+    if (sourceFilter !== 'all') params.set('leadSource', sourceFilter);
+    if (execFilter) params.set('assignedTo', execFilter);
+    const cmp = rangeForm.campaignName || campaignFilter;
+    if (cmp) params.set('campaignName', cmp);
+    if (cityFilter.trim()) params.set('city', cityFilter.trim());
+    if (dateFrom) params.set('dateFrom', dateFrom);
+    if (dateTo) params.set('dateTo', dateTo);
+
+    apiRequest(`/leads/range-stats?${params.toString()}`)
+      .then((res) => setRangeStats(res))
       .catch(() => { });
-  }, []);
+  }, [showRangeModal, rangeForm.campaignName, search, category, statusFilter, sourceFilter, execFilter, campaignFilter, cityFilter, dateFrom, dateTo]);
 
   async function handleCreateLead(e) {
     e.preventDefault();
@@ -978,8 +1000,28 @@ export default function LeadsPage() {
               </button>
             </div>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: 0 }}>
-              Assigns leads matching your current filters/category in order from row <strong>#X</strong> to <strong>#Y</strong> (total matching: {pagination.total}).
+              Assigns leads matching your selection in order from row <strong>#X</strong> to <strong>#Y</strong>.
             </p>
+            {rangeStats && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '0.5rem', marginBottom: '1rem' }}>
+                <div style={{ padding: '0.55rem 0.7rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8 }}>
+                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-subtle)' }}>TOTAL</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{rangeStats.total}</div>
+                </div>
+                <div style={{ padding: '0.55rem 0.7rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8 }}>
+                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-subtle)' }}>UNASSIGNED</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--warning)' }}>{rangeStats.unassigned}</div>
+                </div>
+                <div style={{ padding: '0.55rem 0.7rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8 }}>
+                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-subtle)' }}>ASSIGNED</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--success)' }}>{rangeStats.assigned}</div>
+                </div>
+                <div style={{ padding: '0.55rem 0.7rem', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8 }}>
+                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-subtle)' }}>FRESH</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{rangeStats.fresh}</div>
+                </div>
+              </div>
+            )}
             <form onSubmit={handleRangeAssign}>
               <div className="form-grid-2">
                 <div className="form-group">
