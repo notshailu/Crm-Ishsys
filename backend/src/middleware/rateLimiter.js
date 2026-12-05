@@ -24,3 +24,12 @@ export const heavySyncLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: 'Sync throttled. Please wait a moment before syncing again.' },
 });
+
+
+export const searchLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Search requests throttled. Please slow down.' },
+});

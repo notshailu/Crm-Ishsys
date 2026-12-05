@@ -15,6 +15,7 @@ import {
   updateLead,
 } from '../controllers/leadController.js';
 import { authorize, protect } from '../middleware/auth.js';
+import { searchLimiter } from '../middleware/rateLimiter.js';
 import { validateRequest } from '../middleware/validate.js';
 
 const router = Router();
@@ -25,7 +26,7 @@ const upload = multer({
 
 router.use(protect);
 
-router.get('/', listLeads);
+router.get('/', searchLimiter, listLeads);
 router.get('/counts', getLeadCategoryCounts);
 router.get('/range-stats', getRangeStats);
 router.post(

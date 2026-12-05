@@ -35,3 +35,28 @@ export function useThrottleCallback(fn, delay = 1000) {
     [delay]
   );
 }
+
+
+/**
+ * Throttles a rapidly changing value so updates propagate at most once every `limit` ms.
+ */
+export function useThrottle(value, limit = 400) {
+  const [throttled, setThrottled] = useState(value);
+  const lastRanRef = useRef(Date.now());
+
+  useEffect(() => {
+    const elapsed = Date.now() - lastRanRef.current;
+    if (elapsed >= limit) {
+      lastRanRef.current = Date.now();
+      setThrottled(value);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      lastRanRef.current = Date.now();
+      setThrottled(value);
+    }, limit - elapsed);
+    return () => clearTimeout(timer);
+  }, [value, limit]);
+
+  return throttled;
+}

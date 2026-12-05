@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, Search, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { formatCurrency } from '../constants/crm';
+import { useDebounce } from '../hooks/useDebounce';
 
 export default function OwnerLedgerPage() {
   const [summary, setSummary] = useState({
@@ -15,6 +16,7 @@ export default function OwnerLedgerPage() {
   const [rows, setRows] = useState([]);
   const [recentPayments, setRecentPayments] = useState([]);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -148,8 +150,8 @@ export default function OwnerLedgerPage() {
 
   const filteredRows = rows.filter((r) => {
     if (statusFilter !== 'all' && r.paymentStatus !== statusFilter) return false;
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
+    if (debouncedSearch.trim()) {
+      const q = debouncedSearch.trim().toLowerCase();
       return (
         r.title.toLowerCase().includes(q) ||
         r.clientName.toLowerCase().includes(q) ||
