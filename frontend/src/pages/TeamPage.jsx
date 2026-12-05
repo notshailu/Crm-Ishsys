@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Plus, Trash2, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { formatCurrency, ROLE_LABELS } from '../constants/crm';
 
@@ -75,6 +75,19 @@ export default function TeamPage() {
     }
   }
 
+  async function handleDelete(member) {
+    if (!window.confirm(`Delete ${member.name} (${member.email})? Their assigned leads will become Unassigned.`)) {
+      return;
+    }
+    setError('');
+    try {
+      await apiRequest(`/users/${member.id}`, { method: 'DELETE' });
+      loadTeam();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   return (
     <div>
       <div className="page-header">
@@ -133,13 +146,24 @@ export default function TeamPage() {
                     </td>
                     <td>
                       {m.role !== 'super_admin' && (
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => toggleActive(m)}
-                        >
-                          {m.isActive ? 'Deactivate' : 'Activate'}
-                        </button>
+                        <div style={{ display: 'flex', gap: '0.4rem' }}>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => toggleActive(m)}
+                          >
+                            {m.isActive ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ color: 'var(--danger)' }}
+                            onClick={() => handleDelete(m)}
+                            title="Delete team member"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>

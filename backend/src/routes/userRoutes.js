@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { body } from 'express-validator';
 import {
   createExecutive,
+  deleteExecutive,
   listExecutives,
   listTeamWithStats,
   updateExecutive,
@@ -28,5 +29,6 @@ router.post(
 );
 
 router.patch('/:id', authorize('admin'), updateExecutive);
+router.delete('/:id', authorize('admin'), deleteExecutive);
 
 export default router;

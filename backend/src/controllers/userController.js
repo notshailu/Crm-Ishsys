@@ -171,3 +171,31 @@ export async function updateExecutive(req, res, next) {
     next(err);
   }
 }
+
+
+export async function deleteExecutive(req, res, next) {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (user.role === 'super_admin' || user.role === 'admin' || String(user._id) === String(req.user._id)) {
+      return res.status(403).json({ message: 'Super Admin account cannot be deleted' });
+    }
+
+    await Lead.updateMany({ assignedTo: user._id }, { $set: { assignedTo: null } });
+    await User.findByIdAndDelete(user._id);
+
+    await recordAudit({
+      actor: req.user._id,
+      action: 'USER_DELETE',
+      entityType: 'User',
+      entityId: req.params.id,
+      description: `Deleted user ${user.email}`,
+      ipAddress: req.ip,
+    });
+
+    res.json({ message: 'Team member deleted and leads unassigned' });
+  } catch (err) {
+    next(err);
+  }
+}
