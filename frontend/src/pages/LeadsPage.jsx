@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Plus, RefreshCw, Search, SlidersHorizontal, Upload, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useDebounce, useThrottleCallback } from '../hooks/useDebounce';
 import {
   formatCurrency,
   getStatusBadgeClass,
@@ -54,6 +55,9 @@ export default function LeadsPage() {
   const [dateTo, setDateTo] = useState('');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
 
+  const debouncedSearch = useDebounce(search, 350);
+  const debouncedCity = useDebounce(cityFilter, 350);
+
   // Selection & Bulk Assign
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkExec, setBulkExec] = useState('');
@@ -83,13 +87,13 @@ export default function LeadsPage() {
     setError('');
     try {
       const params = new URLSearchParams();
-      if (search.trim()) params.set('search', search.trim());
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
       if (category) params.set('category', category);
       if (statusFilter !== 'all') params.set('status', statusFilter);
       if (sourceFilter !== 'all') params.set('leadSource', sourceFilter);
       if (isAdmin && execFilter) params.set('assignedTo', execFilter);
       if (campaignFilter) params.set('campaignName', campaignFilter);
-      if (cityFilter.trim()) params.set('city', cityFilter.trim());
+      if (debouncedCity.trim()) params.set('city', debouncedCity.trim());
       if (dateFrom) params.set('dateFrom', dateFrom);
       if (dateTo) params.set('dateTo', dateTo);
       params.set('page', String(page));
@@ -103,7 +107,7 @@ export default function LeadsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, category, statusFilter, sourceFilter, execFilter, campaignFilter, cityFilter, dateFrom, dateTo, page, isAdmin]);
+  }, [debouncedSearch, category, statusFilter, sourceFilter, execFilter, campaignFilter, debouncedCity, dateFrom, dateTo, page, isAdmin]);
 
   useEffect(() => {
     fetchLeads();
@@ -123,21 +127,21 @@ export default function LeadsPage() {
   useEffect(() => {
     if (!showRangeModal) return;
     const params = new URLSearchParams();
-    if (search.trim()) params.set('search', search.trim());
+    if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
     if (category) params.set('category', category);
     if (statusFilter !== 'all') params.set('status', statusFilter);
     if (sourceFilter !== 'all') params.set('leadSource', sourceFilter);
     if (execFilter) params.set('assignedTo', execFilter);
     const cmp = rangeForm.campaignName || campaignFilter;
     if (cmp) params.set('campaignName', cmp);
-    if (cityFilter.trim()) params.set('city', cityFilter.trim());
+    if (debouncedCity.trim()) params.set('city', debouncedCity.trim());
     if (dateFrom) params.set('dateFrom', dateFrom);
     if (dateTo) params.set('dateTo', dateTo);
 
     apiRequest(`/leads/range-stats?${params.toString()}`)
       .then((res) => setRangeStats(res))
       .catch(() => { });
-  }, [showRangeModal, rangeForm.campaignName, search, category, statusFilter, sourceFilter, execFilter, campaignFilter, cityFilter, dateFrom, dateTo]);
+  }, [showRangeModal, rangeForm.campaignName, debouncedSearch, category, statusFilter, sourceFilter, execFilter, campaignFilter, debouncedCity, dateFrom, dateTo]);
 
   async function handleCreateLead(e) {
     e.preventDefault();
@@ -252,7 +256,7 @@ export default function LeadsPage() {
     }
   }
 
-  async function handleSyncMetaLeads() {
+  const handleSyncMetaLeads = useThrottleCallback(async () => {
     if (selectedFormIds.length === 0) return;
     setSyncingMeta(true);
     setError('');
@@ -270,7 +274,7 @@ export default function LeadsPage() {
     } finally {
       setSyncingMeta(false);
     }
-  }
+  }, 1500);
 
   async function handleQuickStatusChange(leadId, nextStatus) {
     setError('');

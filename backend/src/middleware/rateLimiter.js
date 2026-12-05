@@ -15,3 +15,12 @@ export const authLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many authentication attempts, please try again later.' },
 });
+
+
+export const heavySyncLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Sync throttled. Please wait a moment before syncing again.' },
+});

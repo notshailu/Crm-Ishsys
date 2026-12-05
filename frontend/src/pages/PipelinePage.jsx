@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Phone, Search, SlidersHorizontal, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useDebounce } from '../hooks/useDebounce';
 import {
   formatCurrency,
   isSuperAdmin,
@@ -51,6 +52,9 @@ export default function PipelinePage() {
   const [dateTo, setDateTo] = useState('');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
 
+  const debouncedSearch = useDebounce(search, 350);
+  const debouncedCity = useDebounce(cityFilter, 350);
+
   // Drag & Drop
   const [draggedId, setDraggedId] = useState(null);
   const [dragOverStage, setDragOverStage] = useState(null);
@@ -64,11 +68,11 @@ export default function PipelinePage() {
     setError('');
     try {
       const params = new URLSearchParams({ limit: '500' });
-      if (search.trim()) params.set('search', search.trim());
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
       if (isAdmin && execFilter) params.set('assignedTo', execFilter);
       if (campaignFilter) params.set('campaignName', campaignFilter);
       if (sourceFilter !== 'all') params.set('leadSource', sourceFilter);
-      if (cityFilter.trim()) params.set('city', cityFilter.trim());
+      if (debouncedCity.trim()) params.set('city', debouncedCity.trim());
       if (dateFrom) params.set('dateFrom', dateFrom);
       if (dateTo) params.set('dateTo', dateTo);
 
@@ -79,7 +83,7 @@ export default function PipelinePage() {
     } finally {
       setLoading(false);
     }
-  }, [search, execFilter, campaignFilter, sourceFilter, cityFilter, dateFrom, dateTo, isAdmin]);
+  }, [debouncedSearch, execFilter, campaignFilter, sourceFilter, debouncedCity, dateFrom, dateTo, isAdmin]);
 
   useEffect(() => {
     loadLeads();

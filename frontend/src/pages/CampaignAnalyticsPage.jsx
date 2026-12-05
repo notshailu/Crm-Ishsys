@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import { apiRequest } from '../services/api';
 import { formatCurrency } from '../constants/crm';
+import { useDebounce } from '../hooks/useDebounce';
 
 export default function CampaignAnalyticsPage() {
   const [rows, setRows] = useState([]);
@@ -23,6 +24,7 @@ export default function CampaignAnalyticsPage() {
     roas: 0,
   });
   const [campaignName, setCampaignName] = useState('');
+  const debouncedCampaignName = useDebounce(campaignName, 350);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [loading, setLoading] = useState(true);
@@ -33,7 +35,7 @@ export default function CampaignAnalyticsPage() {
     setError('');
     try {
       const params = new URLSearchParams();
-      if (campaignName.trim()) params.set('campaignName', campaignName.trim());
+      if (debouncedCampaignName.trim()) params.set('campaignName', debouncedCampaignName.trim());
       if (dateFrom) params.set('dateFrom', dateFrom);
       if (dateTo) params.set('dateTo', dateTo);
       const res = await apiRequest(`/analytics/campaigns?${params.toString()}`);
@@ -44,7 +46,7 @@ export default function CampaignAnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  }, [campaignName, dateFrom, dateTo]);
+  }, [debouncedCampaignName, dateFrom, dateTo]);
 
   useEffect(() => {
     loadAnalytics();

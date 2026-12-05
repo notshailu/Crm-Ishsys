@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { formatCurrency } from '../constants/crm';
+import { useDebounce } from '../hooks/useDebounce';
 
 export default function ClientsPage() {
   const [clients, setClients] = useState([]);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 350);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -26,7 +28,7 @@ export default function ClientsPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (search.trim()) params.set('search', search.trim());
+      if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
       const res = await apiRequest(`/clients?${params.toString()}`);
       setClients(res.clients || []);
     } catch (err) {
@@ -34,7 +36,7 @@ export default function ClientsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [debouncedSearch]);
 
   useEffect(() => {
     loadClients();
