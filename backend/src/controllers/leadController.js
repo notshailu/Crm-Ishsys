@@ -84,7 +84,7 @@ export async function listLeads(req, res, next) {
     const filter = buildLeadFilter(req.query, req.user);
 
     const pageNum = Math.max(1, Number(page));
-    const limitNum = Math.min(200, Math.max(1, Number(limit)));
+    const limitNum = Math.min(500, Math.max(1, Number(limit)));
     const skip = (pageNum - 1) * limitNum;
 
     const [leads, total] = await Promise.all([
