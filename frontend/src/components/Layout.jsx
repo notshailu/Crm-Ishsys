@@ -113,11 +113,11 @@ export default function Layout() {
       <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
         <div className="sidebar-brand">
           <div className="brand-mark">
-            <div className="brand-logo">IT</div>
-            <div>
-              <div className="brand-title">Ishsys BMS</div>
-              <div className="brand-subtitle">Technologies</div>
-            </div>
+            <img
+              src="/ishsys-logo.png"
+              alt="Ishsys Technologies"
+              style={{ height: 28, width: 'auto', objectFit: 'contain', display: 'block' }}
+            />
           </div>
           <button
             type="button"

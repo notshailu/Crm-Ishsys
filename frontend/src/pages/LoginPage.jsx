@@ -36,11 +36,11 @@ export default function LoginPage() {
       <div className="auth-card">
         <div className="auth-header">
           <div className="brand-mark">
-            <div className="brand-logo">IT</div>
-            <div>
-              <div className="brand-title">Ishsys Technologies</div>
-              <div className="brand-subtitle">Sales CRM</div>
-            </div>
+            <img
+              src="/ishsys-logo.png"
+              alt="Ishsys Technologies"
+              style={{ height: 34, width: 'auto', objectFit: 'contain', display: 'block' }}
+            />
           </div>
           <h1>Sign in to CRM</h1>
           <p>Enter your credentials to access your sales workspace.</p>
