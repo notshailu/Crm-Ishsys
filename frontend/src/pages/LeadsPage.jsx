@@ -72,7 +72,7 @@ export default function LeadsPage() {
   const [selectedFormIds, setSelectedFormIds] = useState([]);
 
   const [showRangeModal, setShowRangeModal] = useState(false);
-  const [rangeForm, setRangeForm] = useState({ fromIndex: 1, toIndex: 50, assignedTo: '' });
+  const [rangeForm, setRangeForm] = useState({ fromIndex: 1, toIndex: 50, assignedTo: '', campaignName: '' });
 
   const [activeLead, setActiveLead] = useState(null);
   const [noteText, setNoteText] = useState('');
@@ -281,7 +281,7 @@ export default function LeadsPage() {
             status: statusFilter !== 'all' ? statusFilter : undefined,
             leadSource: sourceFilter !== 'all' ? sourceFilter : undefined,
             assignedTo: execFilter || undefined,
-            campaignName: campaignFilter || undefined,
+            campaignName: rangeForm.campaignName || campaignFilter || undefined,
             city: cityFilter.trim() || undefined,
             dateFrom: dateFrom || undefined,
             dateTo: dateTo || undefined,
@@ -341,7 +341,10 @@ export default function LeadsPage() {
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => setShowRangeModal(true)}
+                onClick={() => {
+                  setRangeForm((prev) => ({ ...prev, campaignName: campaignFilter || '' }));
+                  setShowRangeModal(true);
+                }}
               >
                 Range Assign (X–Y)
               </button>
@@ -1001,6 +1004,19 @@ export default function LeadsPage() {
                     onChange={(e) => setRangeForm({ ...rangeForm, toIndex: e.target.value })}
                   />
                 </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Campaign (Optional)</label>
+                <select
+                  className="form-select"
+                  value={rangeForm.campaignName}
+                  onChange={(e) => setRangeForm({ ...rangeForm, campaignName: e.target.value })}
+                >
+                  <option value="">All Campaigns (use current view)</option>
+                  {campaignsList.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
               </div>
               <div className="form-group">
                 <label className="form-label">Assign To (Intern / Sales Executive) *</label>
